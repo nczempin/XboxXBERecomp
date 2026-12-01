@@ -826,15 +826,20 @@ HLE_STDCALL(D3DDevice_SetTextureState_TexCoordIndex, 2) {
     return 0;
 }
 HLE_STDCALL(D3DDevice_SetTextureState_BumpEnv, 3) {
-    if (a[1] >= gpu::kTssBumpEnvMat00 && a[1] <= gpu::kTssBumpEnvLOffset) g_state.tss[a[0] & 3][a[1]] = a[2];
+    if (a[1] >= gpu::kTssBumpEnvMat00 && a[1] <= gpu::kTssBumpEnvLOffset) {
+        g_state.tss[a[0] & 3][a[1]] = a[2];
+        W32(kTextureState + ((a[0] & 3) * kStageStates + a[1]) * 4, a[2]);
+    }
     return 0;
 }
 HLE_STDCALL(D3DDevice_SetTextureState_BorderColor, 2) {
     g_state.tss[a[0] & 3][gpu::kTssBorderColor] = a[1];
+    W32(kTextureState + ((a[0] & 3) * kStageStates + gpu::kTssBorderColor) * 4, a[1]);
     return 0;
 }
 HLE_STDCALL(D3DDevice_SetTextureState_ColorKeyColor, 2) {
     g_state.tss[a[0] & 3][gpu::kTssColorKeyColor] = a[1];
+    W32(kTextureState + ((a[0] & 3) * kStageStates + gpu::kTssColorKeyColor) * 4, a[1]);
     return 0;
 }
 HLE_STDCALL(D3DDevice_SetTextureStageStateNotInline, 3) {
